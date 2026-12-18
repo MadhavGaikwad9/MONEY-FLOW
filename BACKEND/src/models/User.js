@@ -4,14 +4,16 @@ const UserSchema = new mongoose.Schema({
     name: {
         type: String,
         required: true,
-        trim: true
+        trim: true,
+        maxlength: 100
     },
     email: {
         type: String,
         required: true,
         unique: true,
         trim: true,
-        lowercase: true
+        lowercase: true,
+        match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     },
     password: {
         type: String,
@@ -25,6 +27,19 @@ const UserSchema = new mongoose.Schema({
     monthlyBudget: {
         type: Number,
         default: 0
+    },
+    resetPasswordTokenHash: {
+        type: String,
+        select: false
+    },
+    resetPasswordExpires: {
+        type: Date,
+        select: false
+    },
+    tokenVersion: {
+        type: Number,
+        default: 0,
+        select: false
     }
 }, { timestamps: true });
 

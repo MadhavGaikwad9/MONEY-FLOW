@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import API from "../api/axios";
 
 function Auth({ onAuthSuccess }) {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -15,13 +17,23 @@ function Auth({ onAuthSuccess }) {
     setLoading(true);
 
     try {
+      if (!isLogin && password !== confirmPassword) {
+        setError("Passwords do not match");
+        setLoading(false);
+        return;
+      }
       if (isLogin) {
         const res = await API.post("/auth/login", { email, password });
         if (res.data.success) {
           onAuthSuccess(res.data.token, res.data.user);
         }
       } else {
-        const res = await API.post("/auth/register", { name, email, password });
+        const res = await API.post("/auth/register", {
+          name,
+          email,
+          password,
+          confirmPassword
+        });
         if (res.data.success) {
           onAuthSuccess(res.data.token, res.data.user);
         }
@@ -114,6 +126,26 @@ function Auth({ onAuthSuccess }) {
               required
             />
           </div>
+
+          {!isLogin && (
+            <div className="form-group">
+              <label className="form-label">Confirm Password</label>
+              <input
+                type="password"
+                placeholder="••••••••"
+                className="form-input"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+              />
+            </div>
+          )}
+
+          {isLogin && (
+            <p style={{ textAlign: "right", marginTop: "-4px" }}>
+              <Link to="/forgot-password">Forgot password?</Link>
+            </p>
+          )}
 
           <button
             type="submit"

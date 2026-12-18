@@ -1,9 +1,34 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import API from "../api/axios";
 
-function Login() {
+function Login({ onAuthSuccess }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await API.post("/auth/login", {
+        email: email.trim(),
+        password
+      });
+      if (response.data.success) {
+        onAuthSuccess(response.data.token, response.data.user);
+        navigate("/dashboard", { replace: true });
+      }
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Unable to sign in. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="container py-5">
@@ -13,7 +38,8 @@ function Login() {
             <div className="card-body p-5">
               <h2 className="mb-3">Sign In</h2>
               <p className="text-muted mb-4">Enter your credentials to access the dashboard.</p>
-              <form>
+              {error && <div className="alert alert-danger" role="alert">{error}</div>}
+              <form onSubmit={handleSubmit}>
                 <div className="mb-3">
                   <label className="form-label">Email</label>
                   <input
@@ -22,6 +48,7 @@ function Login() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
+                    required
                   />
                 </div>
                 <div className="mb-4">
@@ -32,10 +59,16 @@ function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
+                    required
                   />
                 </div>
-                <button className="btn btn-primary w-100">Sign In</button>
+                <button className="btn btn-primary w-100" type="submit" disabled={loading}>
+                  {loading ? "Signing in..." : "Sign In"}
+                </button>
               </form>
+              <p className="text-center mt-3">
+                <Link to="/forgot-password">Forgot password?</Link>
+              </p>
               <p className="text-center text-muted mt-4">
                 Don't have an account? <Link to="/register">Register</Link>
               </p>

@@ -12,17 +12,16 @@ if (!process.env.JWT_SECRET) {
   console.error("JWT_SECRET is not available. Checked backend .env path:", dotenvPath);
   throw new Error("Missing JWT_SECRET in backend environment. Add JWT_SECRET=<your-secret> to BACKEND/.env and restart the server.");
 }
+if (process.env.JWT_SECRET.length < 32) {
+    console.error("JWT_SECRET must be at least 32 characters.");
+    throw new Error("JWT_SECRET is too weak. Use a long random secret in BACKEND/.env.");
+}
 
 const express = require("express");
 const cors = require("cors");
 const http = require("http");
 
 const connectDB = require("./config/db");
-
-// Start recurring payment cron job
-require("./jobs/recurringPayment");
-
-// Socket.io
 const { initializeSocket } = require("./socket/socket");
 
 const app = express();
@@ -34,15 +33,11 @@ const server = http.createServer(app);
 
 
 
-// Initialize Socket.io
-initializeSocket(server);
-
-// Connect to Database
-connectDB();
-
 // Middlewares
 app.use(cors({
-    origin: ["http://localhost:5173", "http://127.0.0.1:5173"],
+    origin: (process.env.CORS_ORIGIN
+        ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim())
+        : ["http://localhost:5173", "http://127.0.0.1:5173"]),
     credentials: true
 }));
 app.use(express.json());
@@ -70,6 +65,19 @@ app.use((err, req, res, next) => {
 
 // Start server
 const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+
+const startServer = async () => {
+    try {
+        await connectDB();
+        initializeSocket(server);
+        require("./jobs/recurringPayment");
+        server.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
+    } catch (error) {
+        console.error(error.message);
+        process.exitCode = 1;
+    }
+};
+
+startServer();

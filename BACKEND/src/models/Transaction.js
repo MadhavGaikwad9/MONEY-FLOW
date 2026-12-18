@@ -26,6 +26,30 @@ const TransactionSchema = new mongoose.Schema({
         required: true,
         trim: true
     },
+    merchant: {
+        type: String,
+        trim: true,
+        default: ""
+    },
+    paymentMethod: {
+        type: String,
+        enum: ["upi", "cash", "credit_card", "debit_card", "bank_transfer", "other"],
+        default: "other"
+    },
+    status: {
+        type: String,
+        enum: ["completed", "pending", "failed", "cancelled"],
+        default: "completed"
+    },
+    tags: {
+        type: [{ type: String, trim: true }],
+        default: []
+    },
+    source: {
+        type: String,
+        enum: ["manual", "imported"],
+        default: "manual"
+    },
     description: {
         type: String,
         trim: true

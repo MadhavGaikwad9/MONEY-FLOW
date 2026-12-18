@@ -1,10 +1,14 @@
 const express = require("express");
 const router = express.Router();
-const authMiddleware = require("../middleware/authMiddleware");
+const authMiddleware = require("../Middleware/authMiddleware");
 const {
     addTransaction,
+    importTransactions,
     getTransactions,
+    updateTransaction,
     deleteTransaction,
+    bulkDeleteTransactions,
+    bulkUpdateCategory,
     getExpenseAnalytics,
     getBudgets,
     updateBudget,
@@ -12,8 +16,12 @@ const {
 } = require("../controllers/TransactionControllers");
 
 // Transactions CRUD
+router.post("/import", authMiddleware, importTransactions);
 router.post("/", authMiddleware, addTransaction);
 router.get("/", authMiddleware, getTransactions);
+router.patch("/bulk/category", authMiddleware, bulkUpdateCategory);
+router.delete("/bulk", authMiddleware, bulkDeleteTransactions);
+router.patch("/:id", authMiddleware, updateTransaction);
 router.delete("/:id", authMiddleware, deleteTransaction);
 
 // Analytics
